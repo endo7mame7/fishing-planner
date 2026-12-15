@@ -47,9 +47,9 @@ export function drawMap(ctx: Ctx, el: HTMLElement, onPick: (id: string) => void)
   layer!.clearLayers();
   const spots = visibleSpots(ctx);
   ctx.cat.spots.forEach((sp, i) => {
-    if (!spots.includes(sp)) return;
+    if (!spots.includes(sp) || sp.lat === null || sp.lon === null) return;
     const lv = pinLv(ctx, sp);
-    const m = L.marker([sp.lat, sp.lon], {
+    const m = L.marker([sp.lat, sp.lon] as [number, number], {
       icon: pinIcon(i + 1, lv, ctx.s.spot === sp.id),
       title: `${sp.name}、${CATCH_NAME[lv]}の魚あり`,
       keyboard: true,
@@ -61,4 +61,9 @@ export function drawMap(ctx: Ctx, el: HTMLElement, onPick: (id: string) => void)
   });
   // 表示を切り替えたあとに大きさを測り直す
   requestAnimationFrame(() => map?.invalidateSize());
+}
+
+/** 位置が分からず地図に置けない釣り場 */
+export function unplacedSpots(ctx: Ctx): Spot[] {
+  return visibleSpots(ctx).filter((sp) => sp.lat === null || sp.lon === null);
 }

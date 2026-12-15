@@ -10,6 +10,15 @@ describe('buildCatalog', () => {
     expect(catalog.fish.find((f) => f.id === 'aji')!.methods).toEqual(['sabiki', 'ajing']);
   });
 
+  it('釣り場は32か所。位置が分からない釣り場は null で、釣りの可否は未確認', () => {
+    const { catalog } = buildCatalog(realFiles());
+    expect(catalog.spots).toHaveLength(32);
+    const suzaki = catalog.spots.find((s) => s.id === 'suzaki')!;
+    expect([suzaki.lat, suzaki.lon, suzaki.coord]).toEqual([null, null, '']);
+    expect(catalog.spots.every((s) => s.access === 'unverified')).toBe(true);
+    expect(catalog.spots.filter((s) => s.lat !== null).every((s) => s.coord === 'approx')).toBe(true);
+  });
+
   it('号のオモリを g に直す', () => {
     const { catalog } = buildCatalog(realFiles());
     const r = catalog.rules.find((x) => x.method === 'sabiki' && x.item === 'weight' && x.op === 'base')!;
@@ -21,7 +30,10 @@ describe('buildCatalog', () => {
     f.methods = f.methods.replace('sabiki,aji,', 'sabiki,tai,');
     f.gear_rules += 'sabiki,rod,footing=very_high,shift,m,,,0.5,0.5,tentative,x,\n';
     f.gear_rules += 'sabiki,reel,,base,番,3000,4000,2500,3000,source,はみ出し,shSabiki\n';
-    f.spots += 'tokyo,東京（見本）,nagoya,35.68,139.76,breakwater,,,,,,,,,,,1,\n';
+    f.spots += 'tokyo,東京,nagoya,35.68,139.76,approx,breakwater,,,,,,,,unverified,,,,\n';
+    f.spots += 'halfpos,位置が半分,nagoya,35.0,,approx,breakwater,,,,,,,,unverified,,,,\n';
+    f.spots += 'nocoord,確度なし,nagoya,35.0,136.85,,breakwater,,,,,,,,unverified,,,,\n';
+    f.spots += 'badaccess,可否まちがい,nagoya,,,,breakwater,,,,,,,,maybe,,,,\n';
     f.reports += '2026/12/01,shinmaiko,aji,,\n';
     const { errors } = buildCatalog(f);
     const all = errors.join('\n');
@@ -30,6 +42,9 @@ describe('buildCatalog', () => {
     expect(all).toContain('おすすめの範囲が使える範囲からはみ出しています');
     expect(all).toContain('sabiki の reel の base 規則が 2 件です');
     expect(all).toContain('位置が愛知県の海の範囲から外れています');
+    expect(all).toContain('lat と lon は両方入れるか両方空にします');
+    expect(all).toContain('位置を入れたら coord（verified か approx）も入れます');
+    expect(all).toContain('access は unverified か ok か closed にします');
     expect(all).toContain('date は YYYY-MM-DD にします');
   });
 });

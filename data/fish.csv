@@ -1,0 +1,7 @@
+id,name,en,temp_lo,temp_hi,shape,verified,note
+aji,アジ,HORSE MACKEREL,13,26,1,0,適水温の帯は仮
+mebaru,メバル,ROCKFISH,10,20,2,0,適水温の帯は仮
+kasago,カサゴ,SCORPIONFISH,10,25,3,0,適水温の帯は仮
+kisu,シロギス,SILLAGO,15,28,4,0,適水温の帯は仮
+seabass,シーバス,SEA BASS,10,26,5,0,適水温の帯は仮
+haze,ハゼ,GOBY,12,28,6,0,適水温の帯は仮

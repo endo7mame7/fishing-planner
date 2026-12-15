@@ -1,0 +1,16 @@
+{
+  "name": "釣りプランナー",
+  "short_name": "釣りプランナー",
+  "description": "愛知県の海釣り場といま釣れる魚、ギアの範囲と買い物リスト",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1836",
+  "theme_color": "#0a1836",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

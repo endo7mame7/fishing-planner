@@ -1,0 +1,12 @@
+id,name,area,lat,lon,type,footing,fence,toilet,parking,kids,hours,rules,catch_url,checked_at,source,sample,note
+nagoya1,名古屋港の岸壁（見本）,nagoya,35.040,136.850,breakwater,,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+shinmaiko,新舞子の海釣り施設（見本）,chitaw,34.968,136.827,facility,low,yes,,,,,,,,,1,位置は概略。設備・開場時刻は未確認
+tokoname,常滑の堤防（見本）,chitaw,34.885,136.830,breakwater,,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+toyohama,豊浜の釣り桟橋（見本）,minamichita,34.800,136.890,facility,low,yes,,,,,,,,,1,位置は概略。設備・開場時刻は未確認
+morozaki,師崎の堤防（見本）,minamichita,34.700,136.977,breakwater,,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+taketoyo,武豊の堤防（見本）,chitae,34.850,136.930,breakwater,,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+isshiki,一色の堤防（見本）,mikawa,34.795,137.020,breakwater,,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+gamagori,蒲郡の堤防（見本）,mikawa,34.815,137.230,breakwater,,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+fukue,福江の堤防（見本）,atsumiin,34.635,137.090,breakwater,,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+irago,伊良湖の磯（見本）,atsumiout,34.578,137.012,rocky,high,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認
+akabane,赤羽根のサーフ（見本）,atsumiout,34.605,137.180,surf,low,,,,,,,,,,1,位置は概略。釣りの可否・設備は未確認

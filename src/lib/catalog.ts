@@ -203,19 +203,27 @@ export function buildCatalog(files: Record<CsvName, string>, builtAt = new Date(
     if (!areaIds.has(r.area)) err('spots', line, `エリア ${r.area} が areas.csv にありません`);
     if (!SPOT_TYPES.includes(r.type as SpotType)) err('spots', line, `type は ${SPOT_TYPES.join('/')} のどれかにします`);
     if (r.footing && r.footing !== 'low' && r.footing !== 'high') err('spots', line, 'footing は low か high か空にします');
-    const lat = num('spots', line, 'lat', r.lat) ?? 0;
-    const lon = num('spots', line, 'lon', r.lon) ?? 0;
+    const lat = num('spots', line, 'lat', r.lat, true) ?? null;
+    const lon = num('spots', line, 'lon', r.lon, true) ?? null;
+    const coord = (r.coord ?? '') as Spot['coord'];
+    if (!['verified', 'approx', ''].includes(coord)) err('spots', line, 'coord は verified か approx か空にします');
+    if ((lat === null) !== (lon === null)) err('spots', line, 'lat と lon は両方入れるか両方空にします');
+    if (lat !== null && !coord) err('spots', line, '位置を入れたら coord（verified か approx）も入れます');
+    if (lat === null && coord) err('spots', line, '位置が空なのに coord が入っています');
     // 愛知県の海のまわりに収まっているか（ざっくり）
-    if (lat < 34.4 || lat > 35.3 || lon < 136.6 || lon > 137.5) err('spots', line, '位置が愛知県の海の範囲から外れています');
+    if (lat !== null && lon !== null && (lat < 34.4 || lat > 35.3 || lon < 136.6 || lon > 137.5)) {
+      err('spots', line, '位置が愛知県の海の範囲から外れています');
+    }
+    if (!['unverified', 'ok', 'closed'].includes(r.access)) err('spots', line, 'access は unverified か ok か closed にします');
     if (r.checked_at && !/^\d{4}-\d{2}-\d{2}$/.test(r.checked_at)) err('spots', line, 'checked_at は YYYY-MM-DD にします');
     return {
-      id: r.id, name: r.name, area: r.area, lat, lon,
+      id: r.id, name: r.name, area: r.area, lat, lon, coord,
       type: r.type as SpotType,
       footing: (r.footing ?? '') as Spot['footing'],
       fence: r.fence ?? '', toilet: r.toilet ?? '', parking: r.parking ?? '', kids: r.kids ?? '',
       hours: r.hours ?? '', rules: r.rules ?? '', catchUrl: r.catch_url ?? '',
       checkedAt: r.checked_at ?? '', source: r.source ?? '',
-      sample: r.sample === '1', note: r.note ?? '',
+      access: r.access as Spot['access'], note: r.note ?? '',
     };
   });
   uniq('spots', spots);

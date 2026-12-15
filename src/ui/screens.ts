@@ -5,7 +5,7 @@ import { GROUP_NAME, SPOT_TYPE_NAME, type Range, type SpotType } from '../lib/ty
 import { mToFt, rangeText, rodText, weightText } from '../lib/units';
 import type { Ctx } from './ctx';
 import { $, esc, fishSvg, lvChip, starPath } from './dom';
-import { drawMap, pinLv } from './map';
+import { drawMap, pinLv, unplacedSpots } from './map';
 
 const DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const UNVN: Record<string, string> = { line_m: '糸の長さ', leader: 'ハリス・リーダー' };
@@ -47,6 +47,10 @@ export function renderMap(ctx: Ctx, rerender: () => void): void {
     rerender();
   });
   renderSheet(ctx);
+  const un = unplacedSpots(ctx);
+  $('m-unplaced').innerHTML = un.length
+    ? `<p class="note"><b>位置が未確認で地図に置いていない釣り場：</b>${un.map((sp) => `<a href="#/spot/${sp.id}">${esc(sp.name)}</a>`).join('、')}</p>`
+    : '';
 }
 
 function renderSheet(ctx: Ctx): void {
@@ -59,13 +63,15 @@ function renderSheet(ctx: Ctx): void {
   const area = ctx.cat.areas.find((a) => a.id === sp.area);
   const infos = ctx.catchAt(sp);
   let h = `<div class="sheet"><span class="tag">SPOT ${ctx.cat.spots.indexOf(sp) + 1}</span><h4>${esc(sp.name)}</h4>` +
-    `<p class="sub2">${esc(area?.name ?? '')}／${SPOT_TYPE_NAME[sp.type]}${pinLv(ctx, sp) === 'off' ? '／いまは時期外れ' : ''}</p><div class="fl">`;
+    `<p class="sub2">${esc(area?.name ?? '')}／${SPOT_TYPE_NAME[sp.type]}／釣りの可否 ${ACCESS[sp.access]}${pinLv(ctx, sp) === 'off' ? '／いまは時期外れ' : ''}</p><div class="fl">`;
   infos.forEach((c) => (h += lvChip(c.lv, c.fish.name)));
   h += `</div><a class="btn red" href="#/spot/${sp.id}"><span>この釣り場の魚を選ぶ</span><span class="ar">▶</span></a></div>`;
   el.innerHTML = h;
 }
 
 /* ===== 釣り場の詳細 ===== */
+const ACCESS: Record<string, string> = { unverified: '未確認', ok: '釣りができる', closed: '立入禁止・釣り禁止' };
+const COORD: Record<string, string> = { verified: '確認済み', approx: '概略（未確認）', '': '未確認（地図に置いていない）' };
 const yn = (v: string) => (v === 'yes' ? 'あり' : v === 'no' ? 'なし' : v || '未確認');
 export function renderSpot(ctx: Ctx, id: string): void {
   const sp = ctx.spot(id);
@@ -86,10 +92,11 @@ export function renderSpot(ctx: Ctx, id: string): void {
     `<div><small>柵</small><b>${yn(sp.fence)}</b></div><div><small>トイレ</small><b>${yn(sp.toilet)}</b></div>` +
     `<div><small>駐車場</small><b>${esc(sp.parking || '未確認')}</b></div><div><small>子連れ</small><b>${esc(sp.kids || '未確認')}</b></div>` +
     `<div><small>水温</small><b>${sst === null ? '—' : `${sst.toFixed(1)}℃`}</b></div></div>` +
-    `<dl class="kv"><dt>開場時刻</dt><dd>${esc(sp.hours || '未確認')}</dd><dt>規則</dt><dd>${esc(sp.rules || '未確認')}（<a href="https://www.pref.aichi.jp/soshiki/suisan/0000059239.html" target="_blank" rel="noopener">愛知県 水産課</a>）</dd>` +
+    `<dl class="kv"><dt>釣りの可否</dt><dd>${ACCESS[sp.access]}</dd><dt>位置</dt><dd>${COORD[sp.coord]}</dd><dt>開場時刻</dt><dd>${esc(sp.hours || '未確認')}</dd><dt>規則</dt><dd>${esc(sp.rules || '未確認')}（<a href="https://www.pref.aichi.jp/soshiki/suisan/0000059239.html" target="_blank" rel="noopener">愛知県 水産課</a>）</dd>` +
     `<dt>確認日</dt><dd>${esc(sp.checkedAt || '未確認')}${sp.source ? `（${esc(sp.source)}）` : ''}</dd>` +
     (sp.catchUrl ? `<dt>釣果</dt><dd><a href="${esc(sp.catchUrl)}" target="_blank" rel="noopener">施設・釣具店の釣果を見る</a></dd>` : '') +
-    `</dl>${sp.sample ? `<p class="note"><b>見本の釣り場です。</b>${esc(sp.note)}</p>` : ''}</div>`;
+    `</dl>${sp.note ? `<p class="note"><b>確かめていないこと：</b>${esc(sp.note)}</p>` : ''}` +
+    (sp.access !== 'ok' ? '<p class="note">立入禁止・釣り禁止になっていないか、行く前に現地の表示と管理者の情報で確かめてください。</p>' : '') + '</div>';
 
   let h = '';
   ctx.catchAt(sp).forEach((c, i) => {

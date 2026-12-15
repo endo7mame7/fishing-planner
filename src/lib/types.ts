@@ -91,8 +91,11 @@ export interface Spot {
   id: string;
   name: string;
   area: string;
-  lat: number;
-  lon: number;
+  /** 位置が分からない釣り場は null（地図にピンを置かない） */
+  lat: number | null;
+  lon: number | null;
+  /** 位置の確度。verified=公開情報で確認、approx=概略（未確認）、''=位置不明 */
+  coord: 'verified' | 'approx' | '';
   type: SpotType;
   footing: 'low' | 'high' | '';
   fence: string;
@@ -104,7 +107,8 @@ export interface Spot {
   catchUrl: string;
   checkedAt: string;
   source: string;
-  sample: boolean;
+  /** 釣りの可否。unverified=未確認、ok=釣りができる、closed=立入禁止・釣り禁止 */
+  access: 'unverified' | 'ok' | 'closed';
   note: string;
 }
 

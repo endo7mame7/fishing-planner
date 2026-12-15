@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>釣りプランナー</title>
+<meta name="description" content="愛知県の海釣り場といま釣れる魚、ロッド・リール・糸・仕掛けの範囲、手持ちで足りるかの判定、買い物リスト。">
+<meta name="theme-color" content="#0a1836">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<div class="bgtype" aria-hidden="true"><span>TACKLE//PLAN</span><i></i><span>AICHI SEA</span></div>
+
+<div class="app" id="app">
+  <header class="top">
+    <a class="brand" href="#/home" aria-label="ホームへ">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30 L20 4 L36 30 Z" fill="#1cb6ef"/><path d="M20 12 V28 a5 5 0 0 1 -9 1" fill="none" stroke="#f6f3ec" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="10" r="3" fill="#f6f3ec"/></svg>
+      <span><b>釣りプランナー</b><small>AICHI SEA FISHING</small></span>
+    </a>
+    <span class="mock" title="釣り場・季節表・ギアの範囲の一部は仮の値です">データ仮</span>
+    <a class="cart" href="#/list" aria-label="買い物リスト"><span class="t">LIST</span><span class="badge" id="badge">0</span></a>
+  </header>
+
+  <main>
+    <div id="boot" class="loading">読み込み中…</div>
+
+    <!-- ホーム -->
+    <section class="screen" id="s-home" aria-label="ホーム">
+      <div class="hero in">
+        <div class="burst" aria-hidden="true"><svg viewBox="0 0 100 100"><path id="burstpath" fill="#1cb6ef"/></svg></div>
+        <div class="go-stamp" id="h-stamp" aria-hidden="true"><b>狙える</b><small>今日の海</small></div>
+        <div class="day"><b id="h-date"></b><span><i id="h-dow"></i><small>今日の段取り</small></span></div>
+        <div class="wx" id="h-wx"></div>
+      </div>
+
+      <div class="ttl in" style="--i:1"><em><span>GO</span></em><div><small>START</small><b>どこから決める？</b></div></div>
+      <div class="entry">
+        <a class="ent" href="#/map">
+          <span class="no">01</span>
+          <span><b>釣り場から選ぶ</b><small>行きたい場所が先に決まっているとき</small>
+            <span class="flow"><i>地図</i><i>釣れる魚</i><i>竿と仕掛け</i></span></span>
+          <span class="cur" aria-hidden="true"></span>
+        </a>
+        <a class="ent" href="#/fish">
+          <span class="no">02</span>
+          <span><b>魚から選ぶ</b><small>釣りたい魚が先に決まっているとき</small>
+            <span class="flow"><i>魚（複数OK）</i><i>竿と仕掛け</i></span></span>
+          <span class="cur" aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="sel-strip in" style="--i:3" id="h-sel"></div>
+      <div class="subs in" style="--i:4">
+        <a class="sub" href="#/owned"><b>手持ちで足りる？</b><small>竿とリールの印字から判定</small></a>
+        <a class="sub" href="#/list"><b>買い物リスト</b><small id="h-list">まだ空です</small></a>
+      </div>
+      <p class="foot in" style="--i:5"><b>データについて。</b>海面水温は <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> の海況データ（沿岸の精度は限られます）。季節表と釣り場は仮の見本、ギアの範囲は釣具メーカーの初心者向けページなどの数字です（出典はギアの画面に載せています）。潮・天気・時間割は第2段階で足します。</p>
+    </section>
+
+    <!-- 地図 -->
+    <section class="screen" id="s-map" aria-label="釣り場マップ">
+      <div class="ttl in"><em><span>01</span></em><div><small>SPOT MAP</small><b>愛知の海釣り場</b></div></div>
+      <div class="legend in" style="--i:1">
+        <span class="chip lv-hit"><span class="dot"></span><span>釣れている</span></span>
+        <span class="chip lv-can"><span>狙える時期</span></span>
+        <span class="chip lv-off"><span>時期外れ</span></span>
+      </div>
+      <div class="ffil in" style="--i:1" id="m-ffil" role="group" aria-label="魚で絞る"></div>
+      <div class="mapbox in" style="--i:2"><div class="map" id="m-map" aria-label="愛知県の海釣り場の地図"></div></div>
+      <div id="m-sheet"></div>
+      <p class="note">ピンの色は、その釣り場でいま一番狙える魚の段です。魚で絞ると、その魚をいま狙える釣り場だけが残ります。</p>
+    </section>
+
+    <!-- 釣り場の詳細 -->
+    <section class="screen" id="s-spot" aria-label="釣り場の詳細">
+      <a class="back" href="#/map">地図にもどる</a>
+      <div id="sp-head"></div>
+      <div class="ttl"><em><span>02</span></em><div><small>TARGET</small><b>ここで釣れる魚</b></div></div>
+      <p class="lead"><span>釣りたい魚をタップ。いくつ選んでもOK</span></p>
+      <div id="sp-list"></div>
+      <div class="cta" id="sp-cta"></div>
+    </section>
+
+    <!-- 魚の一覧 -->
+    <section class="screen" id="s-fish" aria-label="魚から選ぶ">
+      <div class="ttl in"><em><span>02</span></em><div><small>TARGET</small><b>釣りたい魚を選ぶ</b></div></div>
+      <p class="lead in" style="--i:1"><span>いくつ選んでもOK。釣れ具合は愛知の海全体で一番よいもの</span></p>
+      <div class="filters in" style="--i:2" id="f-filter"></div>
+      <div class="grid" id="f-grid"></div>
+      <div class="cta" id="f-cta"></div>
+    </section>
+
+    <!-- ギア -->
+    <section class="screen" id="s-gear" aria-label="ギアの提案">
+      <div class="ttl in"><em><span>03</span></em><div><small>LOADOUT</small><b>竿と仕掛けの範囲</b></div></div>
+      <div id="g-body"></div>
+    </section>
+
+    <!-- 手持ち -->
+    <section class="screen" id="s-owned" aria-label="手持ちの判定">
+      <div class="ttl in"><em><span>04</span></em><div><small>CHECK</small><b>手持ちで足りる？</b></div></div>
+      <p class="lead in" style="--i:1"><span>竿とリールに書いてある数字を入れてください。分からない所は空けたままでOK</span></p>
+      <div class="pnl in" style="--i:2">
+        <h3>竿</h3>
+        <div class="form">
+          <div class="fld"><label for="o-rtype">竿の種類</label>
+            <select id="o-rtype">
+              <option value="">分からない</option>
+              <option value="iso">磯竿・万能竿・ちょい投げ竿</option>
+              <option value="nage">投げ竿</option>
+              <option value="light">アジング・メバリングロッド</option>
+              <option value="lure">シーバス・エギングなどのルアーロッド</option>
+            </select></div>
+          <div class="two">
+            <div class="fld"><label for="o-len">長さ</label><div class="in2"><input id="o-len" type="number" inputmode="decimal" step="0.1" min="1" max="6"><span class="u">m</span></div>
+              <div class="hint" id="o-ft"></div></div>
+            <div class="fld"><label for="o-wmax">錘負荷・ルアー重量の上限</label><div class="in2"><input id="o-wmax" type="number" inputmode="decimal" step="0.5" min="0"><select id="o-wu" aria-label="単位" style="width:74px"><option value="号">号</option><option value="g">g</option></select></div></div>
+          </div>
+          <div class="fld" style="margin-top:-4px"><div class="hint">竿の元の近くに「錘負荷 5〜15号」や「Lure 7-28g」のように書いてあります。大きいほうの数字を入れます。</div></div>
+        </div>
+      </div>
+      <div class="pnl r in" style="--i:3">
+        <h3>リール</h3>
+        <div class="form">
+          <div class="fld"><label for="o-reel">番手</label>
+            <select id="o-reel"><option value="">分からない</option><option>1000</option><option>2000</option><option>2500</option><option>3000</option><option>4000</option><option>5000</option></select></div>
+          <div class="fld"><span class="lbl">糸巻き量（スプールに書いてあるもの）</span>
+            <div class="three">
+              <select id="o-ctype" aria-label="糸巻き量の糸の種類"><option>ナイロン</option><option>フロロ</option><option>PE</option></select>
+              <div class="in2"><input id="o-cgo" type="number" inputmode="decimal" step="0.1" min="0.1" aria-label="糸巻き量の号数"><span class="u">号</span></div>
+              <div class="in2"><input id="o-cm" type="number" inputmode="numeric" step="10" min="10" aria-label="糸巻き量の長さ"><span class="u">m</span></div>
+            </div>
+            <div class="hint">例：「ナイロン 3号-150m」。</div></div>
+          <div class="fld"><span class="lbl">いま巻いてある糸</span>
+            <div class="two">
+              <select id="o-ltype" aria-label="いま巻いてある糸の種類"><option value="">分からない</option><option>ナイロン</option><option>フロロ</option><option>PE</option><option>エステル</option></select>
+              <div class="in2"><input id="o-lgo" type="number" inputmode="decimal" step="0.1" min="0.1" aria-label="いま巻いてある糸の号数"><span class="u">号</span></div>
+            </div></div>
+        </div>
+      </div>
+      <button class="btn red wide in" style="--i:4" data-act="judge"><span>判定する</span><span class="ar">▶</span></button>
+      <p class="note">入れた情報はこの端末の中だけに保存されます。</p>
+      <div id="o-res" style="margin-top:22px"></div>
+    </section>
+
+    <!-- 買い物リスト -->
+    <section class="screen" id="s-list" aria-label="買い物リスト">
+      <div class="ttl in"><em><span>05</span></em><div><small>SHOPPING</small><b>釣具店で見るもの</b></div></div>
+      <div id="l-body"></div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="画面の切り替え">
+    <a class="tab" data-tab="home" href="#/home"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z"/></svg><b>ホーム</b><small>HOME</small></a>
+    <a class="tab" data-tab="map" href="#/map"><svg viewBox="0 0 24 24"><path d="M3 6 L9 3 L15 6 L21 3 V18 L15 21 L9 18 L3 21 Z"/><path d="M9 3 V18 M15 6 V21"/></svg><b>地図</b><small>SPOT</small></a>
+    <a class="tab" data-tab="fish" href="#/fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 5 18 12 C13 19 6 18 2 12 Z"/><path d="M18 12 L22 8 V16 Z"/><circle cx="7" cy="11" r=".8"/></svg><b>魚</b><small>TARGET</small></a>
+    <a class="tab" data-tab="gear" href="#/gear"><svg viewBox="0 0 24 24"><path d="M4 20 L20 4"/><circle cx="8" cy="16" r="3"/><path d="M20 4 V12 C20 15 16 15 16 12"/></svg><b>ギア</b><small>LOADOUT</small></a>
+    <a class="tab" data-tab="owned" href="#/owned"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 12 L11 15 L16 9"/></svg><b>手持ち</b><small>CHECK</small></a>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"><span></span></div>
+</div>
+</body>
+</html>

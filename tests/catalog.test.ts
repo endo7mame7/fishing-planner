@@ -10,13 +10,13 @@ describe('buildCatalog', () => {
     expect(catalog.fish.find((f) => f.id === 'aji')!.methods).toEqual(['sabiki', 'ajing']);
   });
 
-  it('釣り場は32か所。位置が分からない釣り場は null で、釣りの可否は未確認', () => {
+  it('釣り場は32か所。位置が分からない釣り場は null、位置があれば確度が入る', () => {
     const { catalog } = buildCatalog(realFiles());
     expect(catalog.spots).toHaveLength(32);
-    const suzaki = catalog.spots.find((s) => s.id === 'suzaki')!;
-    expect([suzaki.lat, suzaki.lon, suzaki.coord]).toEqual([null, null, '']);
-    expect(catalog.spots.every((s) => s.access === 'unverified')).toBe(true);
-    expect(catalog.spots.filter((s) => s.lat !== null).every((s) => s.coord === 'approx')).toBe(true);
+    const shiratani = catalog.spots.find((s) => s.id === 'shiratani')!;
+    expect([shiratani.lat, shiratani.lon, shiratani.coord, shiratani.access]).toEqual([null, null, '', 'closed']);
+    expect(catalog.spots.filter((s) => s.lat !== null).every((s) => s.coord === 'verified' || s.coord === 'approx')).toBe(true);
+    expect(catalog.spots.find((s) => s.id === 'shinmaiko')!.access).toBe('ok');
   });
 
   it('号のオモリを g に直す', () => {

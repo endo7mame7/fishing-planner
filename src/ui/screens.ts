@@ -49,7 +49,7 @@ export function renderMap(ctx: Ctx, rerender: () => void): void {
   renderSheet(ctx);
   const un = unplacedSpots(ctx);
   $('m-unplaced').innerHTML = un.length
-    ? `<p class="note"><b>位置が未確認で地図に置いていない釣り場：</b>${un.map((sp) => `<a href="#/spot/${sp.id}">${esc(sp.name)}</a>`).join('、')}</p>`
+    ? `<p class="note"><b>位置が不明で地図に置いていない釣り場：</b>${un.map((sp) => `<a href="#/spot/${sp.id}">${esc(sp.name)}</a>`).join('、')}</p>`
     : '';
 }
 
@@ -71,7 +71,7 @@ function renderSheet(ctx: Ctx): void {
 
 /* ===== 釣り場の詳細 ===== */
 const ACCESS: Record<string, string> = { unverified: '未確認', ok: '釣りができる', closed: '立入禁止・釣り禁止' };
-const COORD: Record<string, string> = { verified: '確認済み', approx: '概略（未確認）', '': '未確認（地図に置いていない）' };
+const COORD: Record<string, string> = { verified: '確認済み', approx: '概略', '': '不明（地図に置いていない）' };
 const yn = (v: string) => (v === 'yes' ? 'あり' : v === 'no' ? 'なし' : v || '未確認');
 export function renderSpot(ctx: Ctx, id: string): void {
   const sp = ctx.spot(id);
@@ -95,8 +95,9 @@ export function renderSpot(ctx: Ctx, id: string): void {
     `<dl class="kv"><dt>釣りの可否</dt><dd>${ACCESS[sp.access]}</dd><dt>位置</dt><dd>${COORD[sp.coord]}</dd><dt>開場時刻</dt><dd>${esc(sp.hours || '未確認')}</dd><dt>規則</dt><dd>${esc(sp.rules || '未確認')}（<a href="https://www.pref.aichi.jp/soshiki/suisan/0000059239.html" target="_blank" rel="noopener">愛知県 水産課</a>）</dd>` +
     `<dt>確認日</dt><dd>${esc(sp.checkedAt || '未確認')}${sp.source ? `（${esc(sp.source)}）` : ''}</dd>` +
     (sp.catchUrl ? `<dt>釣果</dt><dd><a href="${esc(sp.catchUrl)}" target="_blank" rel="noopener">施設・釣具店の釣果を見る</a></dd>` : '') +
-    `</dl>${sp.note ? `<p class="note"><b>確かめていないこと：</b>${esc(sp.note)}</p>` : ''}` +
-    (sp.access !== 'ok' ? '<p class="note">立入禁止・釣り禁止になっていないか、行く前に現地の表示と管理者の情報で確かめてください。</p>' : '') + '</div>';
+    `</dl>${sp.note ? `<p class="note"><b>メモ：</b>${esc(sp.note)}</p>` : ''}` +
+    (sp.access === 'closed' ? '<p class="note"><b>立入禁止・釣り禁止として登録されています。</b></p>'
+      : sp.access === 'unverified' ? '<p class="note">立入禁止・釣り禁止になっていないか、行く前に現地の表示と管理者の情報で確かめてください。</p>' : '') + '</div>';
 
   let h = '';
   ctx.catchAt(sp).forEach((c, i) => {

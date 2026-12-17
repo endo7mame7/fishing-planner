@@ -1,5 +1,5 @@
 /* 釣りプランナーの Service Worker：電波のない店内でも買い物リストを開けるようにする */
-const VER = 'v1';
+const VER = 'v2';
 const APP = `app-${VER}`;
 const TILES = 'tiles-v1';
 const MAX_TILES = 400;
@@ -51,10 +51,10 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(req.url);
   if (u.origin === location.origin) {
     // 画面と表のデータは新しいものを先に、取れなければ前の写し
-    if (req.mode === 'navigate' || u.pathname.endsWith('/data/catalog.json')) return e.respondWith(networkFirst(req));
+    if (req.mode === 'navigate' || u.pathname.includes('/data/')) return e.respondWith(networkFirst(req));
     return e.respondWith(cacheFirst(req, APP));
   }
   if (u.hostname === 'cyberjapandata.gsi.go.jp') return e.respondWith(cacheFirst(req, TILES));
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') return e.respondWith(cacheFirst(req, APP));
-  // 水温（Open-Meteo）はアプリ側で端末に保存するので、ここでは扱わない
+  // 水温・天気（Open-Meteo）はアプリ側で端末に保存するので、ここでは扱わない
 });

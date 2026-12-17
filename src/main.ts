@@ -8,9 +8,12 @@ import { $, reduced, starPath, toast } from './ui/dom';
 import {
   copyText, cta, fillOwned, readOwned, renderFish, renderGear, renderHome, renderList, renderMap, renderOwnedRes, renderSpot, showFt,
 } from './ui/screens';
+import { downloadIcs, renderTrip } from './ui/trip';
 
-type Screen = 'home' | 'map' | 'spot' | 'fish' | 'gear' | 'owned' | 'list';
-const TAB_OF: Record<Screen, string> = { home: 'home', map: 'map', spot: 'map', fish: 'fish', gear: 'gear', owned: 'owned', list: '' };
+type Screen = 'home' | 'map' | 'spot' | 'fish' | 'gear' | 'owned' | 'list' | 'trip';
+const TAB_OF: Record<Screen, string> = {
+  home: 'home', map: 'map', spot: 'map', fish: 'fish', gear: 'gear', owned: 'owned', list: '', trip: 'trip',
+};
 
 let ctx: Ctx;
 let cur: Screen = 'home';
@@ -19,7 +22,7 @@ let curArg = '';
 function parseHash(): { name: Screen; arg: string; q: URLSearchParams } {
   const [path, qs] = (location.hash.replace(/^#\/?/, '') || 'home').split('?');
   const [name, arg = ''] = path.split('/');
-  const ok: Screen[] = ['home', 'map', 'spot', 'fish', 'gear', 'owned', 'list'];
+  const ok: Screen[] = ['home', 'map', 'spot', 'fish', 'gear', 'owned', 'list', 'trip'];
   return { name: ok.includes(name as Screen) ? (name as Screen) : 'home', arg: decodeURIComponent(arg), q: new URLSearchParams(qs) };
 }
 
@@ -32,6 +35,7 @@ function render(): void {
     case 'gear': return renderGear(ctx);
     case 'owned': fillOwned(ctx); return renderOwnedRes(ctx);
     case 'list': return renderList(ctx);
+    case 'trip': return renderTrip(ctx, () => { if (cur === 'trip') render(); });
   }
 }
 
@@ -40,6 +44,7 @@ function route(): void {
   // 釣り場から来たら、釣り場の情報で条件を埋める
   if (name === 'gear' && q.get('spot')) ctx.useSpot(q.get('spot')!);
   if (name === 'map' && q.has('fish')) { ctx.s.mapFish = q.get('fish')!; ctx.save(); }
+  if (name === 'trip' && q.get('spot')) { ctx.s.trip.spot = q.get('spot')!; ctx.save(); }
   const changed = name !== cur || arg !== curArg;
   cur = name;
   curArg = arg;
@@ -61,7 +66,7 @@ function badge(): void {
 }
 
 function onClick(e: MouseEvent): void {
-  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-fish],[data-unfish],[data-method],[data-tgl],[data-ff],[data-act],[data-li],[data-mapfish],a[aria-disabled="true"]');
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-fish],[data-unfish],[data-method],[data-tgl],[data-ff],[data-act],[data-li],[data-mapfish],[data-trip],[data-carry],a[aria-disabled="true"]');
   if (!t) return;
   const s = ctx.s, d = t.dataset;
   if (t.matches('a[aria-disabled="true"]')) { e.preventDefault(); return; }
@@ -77,6 +82,18 @@ function onClick(e: MouseEvent): void {
   if (d.tgl === 'kids' || d.tgl === 'onlyBuy') { s[d.tgl] = !s[d.tgl]; ctx.save(); render(); if (d.tgl === 'onlyBuy') badge(); return; }
   if (d.ff) { s.ffilter = d.ff as 'all' | 'now'; ctx.save(); return render(); }
   if (d.mapfish !== undefined) { s.mapFish = d.mapfish; ctx.save(); return render(); }
+  if (d.trip) {
+    const i = d.trip.indexOf(':'), k = d.trip.slice(0, i), v = d.trip.slice(i + 1);
+    if (k === 'date') s.trip.date = v;
+    if (k === 'start') s.trip.start = v as typeof s.trip.start;
+    ctx.save(); return render();
+  }
+  if (d.carry !== undefined) {
+    const i = s.carryDone.indexOf(d.carry);
+    if (i >= 0) s.carryDone.splice(i, 1);
+    else s.carryDone.push(d.carry);
+    ctx.save(); return render();
+  }
   if (d.li) {
     const id = Number(d.li);
     s.list.forEach((x) => { if (x.id === id) x.done = !x.done; });
@@ -96,6 +113,8 @@ function onClick(e: MouseEvent): void {
       toast(`買い物リストを作りました（${s.list.length}件）`);
       location.hash = '#/list';
       return;
+    case 'ics': downloadIcs(ctx); toast('カレンダー用のファイルを書き出しました'); return;
+    case 'carryclear': s.carryDone = []; ctx.save(); render(); return;
     case 'clear': s.list = []; ctx.save(); badge(); render(); toast('リストを空にしました'); return;
     case 'copy': {
       const txt = copyText(ctx), box = $('l-copy') as HTMLTextAreaElement;
@@ -112,6 +131,16 @@ function onChange(e: Event): void {
   if (t.dataset.cond === 'spotType') { ctx.s.spotType = t.value as typeof ctx.s.spotType; ctx.save(); render(); }
   if (t.dataset.cond === 'footing') { ctx.s.footing = t.value as typeof ctx.s.footing; ctx.save(); render(); }
   if (t.closest('#s-owned')) { readOwned(ctx); ctx.save(); showFt(ctx); }
+  const k = t.dataset.tripin;
+  if (k) {
+    const tr = ctx.s.trip, v = t.value;
+    if (k === 'spot' || k === 'date' || k === 'custom') { if (v) tr[k] = v; }
+    else if (k === 'hours' || k === 'travel' || k === 'prep' || k === 'setup') {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0) tr[k] = Math.min(n, 600);
+    }
+    ctx.save(); render();
+  }
 }
 
 async function start(): Promise<void> {

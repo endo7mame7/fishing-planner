@@ -56,10 +56,11 @@
       </div>
       <div class="sel-strip in" style="--i:3" id="h-sel"></div>
       <div class="subs in" style="--i:4">
+        <a class="sub wide" href="#/trip"><b>当日の段取り</b><small>行く・行かない、潮、時間割、持ち物</small></a>
         <a class="sub" href="#/owned"><b>手持ちで足りる？</b><small>竿とリールの印字から判定</small></a>
         <a class="sub" href="#/list"><b>買い物リスト</b><small id="h-list">まだ空です</small></a>
       </div>
-      <p class="foot in" style="--i:5"><b>データについて。</b>海面水温は <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> の海況データ（沿岸の精度は限られます）。釣り場の位置・釣りの可否は未確認のものがあり、季節表は仮、ギアの範囲は釣具メーカーの初心者向けページなどの数字です（出典はギアの画面に載せています）。潮・天気・時間割は第2段階で足します。</p>
+      <p class="foot in" style="--i:5"><b>データについて。</b>海面水温は <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> の海況データ（沿岸の精度は限られます）。釣り場の位置・釣りの可否は未確認のものがあり、季節表は仮、ギアの範囲は釣具メーカーの初心者向けページなどの数字です（出典はギアの画面に載せています）。潮は<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/index.php" target="_blank" rel="noopener">気象庁 潮位表</a>、天気と波は Open-Meteo の予報です。行く・行かないの目安の数字は仮の値です。</p>
     </section>
 
     <!-- 地図 -->
@@ -81,6 +82,7 @@
     <section class="screen" id="s-spot" aria-label="釣り場の詳細">
       <a class="back" href="#/map">地図にもどる</a>
       <div id="sp-head"></div>
+      <div id="sp-trip" style="margin:12px 0 4px"></div>
       <div class="ttl"><em><span>02</span></em><div><small>TARGET</small><b>ここで釣れる魚</b></div></div>
       <p class="lead"><span>釣りたい魚をタップ。いくつ選んでもOK</span></p>
       <div id="sp-list"></div>
@@ -149,6 +151,12 @@
       <div id="o-res" style="margin-top:22px"></div>
     </section>
 
+    <!-- 当日の段取り -->
+    <section class="screen" id="s-trip" aria-label="当日の段取り">
+      <div class="ttl in"><em><span>06</span></em><div><small>TRIP</small><b>当日の段取り</b></div></div>
+      <div id="t-body"></div>
+    </section>
+
     <!-- 買い物リスト -->
     <section class="screen" id="s-list" aria-label="買い物リスト">
       <div class="ttl in"><em><span>05</span></em><div><small>SHOPPING</small><b>釣具店で見るもの</b></div></div>
@@ -162,6 +170,7 @@
     <a class="tab" data-tab="fish" href="#/fish"><svg viewBox="0 0 24 24"><path d="M2 12 C6 6 13 5 18 12 C13 19 6 18 2 12 Z"/><path d="M18 12 L22 8 V16 Z"/><circle cx="7" cy="11" r=".8"/></svg><b>魚</b><small>TARGET</small></a>
     <a class="tab" data-tab="gear" href="#/gear"><svg viewBox="0 0 24 24"><path d="M4 20 L20 4"/><circle cx="8" cy="16" r="3"/><path d="M20 4 V12 C20 15 16 15 16 12"/></svg><b>ギア</b><small>LOADOUT</small></a>
     <a class="tab" data-tab="owned" href="#/owned"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 12 L11 15 L16 9"/></svg><b>手持ち</b><small>CHECK</small></a>
+    <a class="tab" data-tab="trip" href="#/trip"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9 V13 L15 15 M9 2 H15"/></svg><b>段取り</b><small>TRIP</small></a>
   </nav>
 
   <div id="toast" role="status" aria-live="polite"><span></span></div>

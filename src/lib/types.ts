@@ -1,3 +1,5 @@
+import type { CarryRule, GoRule } from './plan';
+
 /** 竿の系統。兼用判定はこの系統が同じものどうしで行う。 */
 export type Group = 'iso' | 'nage' | 'light' | 'lure';
 export const GROUP_NAME: Record<Group, string> = {
@@ -85,6 +87,15 @@ export interface Area {
   sub: string;
   sstLat: number;
   sstLon: number;
+  /** 潮位表（気象庁）の地点記号 */
+  tideStation: string;
+}
+
+export interface TideStation {
+  code: string;
+  name: string;
+  lat: number;
+  lon: number;
 }
 
 export interface Spot {
@@ -138,6 +149,9 @@ export interface Catalog {
   spots: Spot[];
   season: SeasonRow[];
   reports: Report[];
+  tideStations: TideStation[];
+  goRules: GoRule[];
+  carry: CarryRule[];
 }
 
 /** 釣り場や使う人の条件。ギア規則の when と突き合わせる。 */

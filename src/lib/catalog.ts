@@ -1,11 +1,13 @@
 import { parseCsv } from './csv';
 import { goToG } from './units';
+import type { CarryRule, CarryWhen, GoRule } from './plan';
 import type {
-  Area, Catalog, Fish, GearRule, Group, Item, Method, Report, RuleOp, SeasonRow, Source, Spot, SpotType,
+  TideStation, Area, Catalog, Fish, GearRule, Group, Item, Method, Report, RuleOp, SeasonRow, Source, Spot, SpotType,
 } from './types';
 
 export const CSV_FILES = [
   'sources', 'fish', 'methods', 'gear_rules', 'areas', 'spots', 'season', 'reports',
+  'tide_stations', 'go_rules', 'carry',
 ] as const;
 export type CsvName = (typeof CSV_FILES)[number];
 
@@ -183,6 +185,18 @@ export function buildCatalog(files: Record<CsvName, string>, builtAt = new Date(
     }
   }
 
+  // 潮位表の地点
+  const tsRows = t('tide_stations');
+  extra('tide_stations', tsRows);
+  const tideStations: TideStation[] = tsRows.map((r, i) => ({
+    code: r.code, name: r.name,
+    lat: num('tide_stations', i + 2, 'lat', r.lat) ?? 0,
+    lon: num('tide_stations', i + 2, 'lon', r.lon) ?? 0,
+  }));
+  uniq('tide_stations', tideStations.map((x) => ({ id: x.code })));
+  tideStations.forEach((x, i) => !/^[A-Z0-9]{2}$/.test(x.code) && err('tide_stations', i + 2, 'code は英数字2文字にします'));
+  const tideCodes = new Set(tideStations.map((x) => x.code));
+
   // エリア・釣り場
   const aRows = t('areas');
   extra('areas', aRows);
@@ -192,8 +206,10 @@ export function buildCatalog(files: Record<CsvName, string>, builtAt = new Date(
     sub: r.sub,
     sstLat: num('areas', i + 2, 'sst_lat', r.sst_lat) ?? 0,
     sstLon: num('areas', i + 2, 'sst_lon', r.sst_lon) ?? 0,
+    tideStation: r.tide_station ?? '',
   }));
   uniq('areas', areas);
+  areas.forEach((a, i) => !tideCodes.has(a.tideStation) && err('areas', i + 2, `潮位表の地点 ${a.tideStation} が tide_stations.csv にありません`));
   const areaIds = new Set(areas.map((a) => a.id));
 
   const sRows = t('spots');
@@ -262,5 +278,42 @@ export function buildCatalog(files: Record<CsvName, string>, builtAt = new Date(
     return { date: r.date, spot: r.spot, fish: r.fish, sourceName: r.source_name ?? '', url: r.url ?? '' };
   });
 
-  return { catalog: { builtAt, sources, fish, methods, rules, areas, spots, season, reports }, errors };
+  // 行く・行かないの目安
+  const GO_KEYS: GoRule['key'][] = ['wind', 'gust', 'wave', 'rain_prob', 'rain', 'temp'];
+  const goRows = t('go_rules');
+  extra('go_rules', goRows);
+  const goRules: GoRule[] = goRows.map((r, i) => {
+    const line = i + 2, f = 'go_rules';
+    if (!GO_KEYS.includes(r.key as GoRule['key'])) err(f, line, `key は ${GO_KEYS.join('/')} のどれかにします`);
+    if (r.dir !== 'above' && r.dir !== 'below') err(f, line, 'dir は above か below にします');
+    const g: GoRule = {
+      key: r.key as GoRule['key'], label: r.label, unit: r.unit, dir: r.dir as GoRule['dir'],
+      caution: num(f, line, 'caution', r.caution, true) ?? null,
+      stop: num(f, line, 'stop', r.stop, true) ?? null,
+      kidsStop: num(f, line, 'kids_stop', r.kids_stop, true) ?? null,
+      note: r.note ?? '',
+    };
+    if (g.caution === null && g.stop === null) err(f, line, 'caution と stop の少なくとも一方を入れます');
+    const worse = (a: number | null, b: number | null) => a !== null && b !== null && (g.dir === 'above' ? a > b : a < b);
+    if (worse(g.caution, g.stop)) err(f, line, 'caution が stop より厳しくありません（順番が逆です）');
+    if (worse(g.kidsStop, g.stop)) err(f, line, 'kids_stop は stop と同じか、より厳しくします');
+    return g;
+  });
+  uniq('go_rules', goRules.map((g) => ({ id: g.key })));
+
+  // 持ち物
+  const WHENS: CarryWhen[] = ['always', 'kids', 'rain', 'cold', 'hot', 'night', 'high'];
+  const cRows = t('carry');
+  extra('carry', cRows);
+  const carry: CarryRule[] = cRows.map((r, i) => {
+    if (!r.item) err('carry', i + 2, 'item が空です');
+    if (!WHENS.includes(r.when as CarryWhen)) err('carry', i + 2, `when は ${WHENS.join('/')} のどれかにします`);
+    return { item: r.item, when: r.when as CarryWhen, note: r.note ?? '' };
+  });
+  uniq('carry', carry.map((c) => ({ id: `${c.when}/${c.item}` })));
+
+  return {
+    catalog: { builtAt, sources, fish, methods, rules, areas, spots, season, reports, tideStations, goRules, carry },
+    errors,
+  };
 }

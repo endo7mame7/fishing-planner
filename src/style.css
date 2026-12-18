@@ -434,3 +434,35 @@ main{position:relative;z-index:1;padding:6px 14px 0}
   .hero .day b{font-size:52px}
   .ent b{font-size:18px}
 }
+
+/* ===== 当日の段取り ===== */
+.sub.wide{grid-column:1/-1}
+.tabs{grid-template-columns:repeat(6,1fr)}
+.tab b{white-space:nowrap}
+.verdict.trip{padding-right:70px}
+.verdict .sub3{margin-top:6px;font-size:11.5px;color:#5b5660}
+.jl.gol li{grid-template-columns:26px 96px 1fr;border-top-color:var(--ink3)}
+.jl.gol li .k{color:var(--gray)}
+.jl.gol li small{color:var(--gray);font-weight:700}
+.wxt{margin-top:10px;font-size:12px;font-weight:700;overflow-x:auto}
+.wxt>div{display:grid;grid-template-columns:3.2em 1fr 3em 6.5em 3.2em 3em;gap:4px;padding:5px 0;border-top:1px solid var(--ink3);white-space:nowrap}
+.wxt .hd{color:var(--gray);font-size:10.5px;font-weight:900;border-top:0}
+.wxt small{color:var(--gray)}
+svg.tide{width:100%;height:auto;display:block;background:var(--ink2)}
+svg.tide path{fill:none;stroke:var(--red);stroke-width:2.5}
+svg.tide .win{fill:rgba(255,107,127,.28)}
+svg.tide .night{fill:rgba(0,0,0,.32)}
+svg.tide text{fill:var(--gray);font-size:9px;font-weight:900}
+.tev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tev span{display:inline-flex;align-items:baseline;gap:5px;padding:4px 9px;background:var(--ink3);font-size:11.5px;font-weight:700;transform:skewX(-10deg)}
+.tev span>*{transform:skewX(10deg)}
+.tev small{font-size:10px;font-weight:900;color:var(--gray)}
+.tev b{font-family:var(--disp);font-weight:400;font-size:15px}
+.tev .hi b{color:var(--red2)}
+.tl{list-style:none;margin:0 0 14px;padding:0 0 0 14px;border-left:3px solid var(--ink3)}
+.tl li{position:relative;display:grid;grid-template-columns:6.5em 1fr;align-items:baseline;gap:8px;padding:6px 0;font-size:13px;font-weight:700}
+.tl li::before{content:"";position:absolute;left:-21px;top:11px;width:11px;height:11px;background:var(--ink3);transform:rotate(45deg)}
+.tl li b{font-family:var(--disp);font-weight:400;font-size:17px}
+.tl li.start::before,.tl li.end::before{background:var(--red)}
+.tl li.start b,.tl li.end b{color:var(--red2)}
+.tl li.wake::before{background:var(--sun)}

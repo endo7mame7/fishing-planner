@@ -79,6 +79,7 @@ export function renderSpot(ctx: Ctx, id: string): void {
     $('sp-head').innerHTML = '<div class="empty"><b>釣り場が見つかりません</b><p>地図から選び直してください。</p></div>';
     $('sp-list').innerHTML = '';
     $('sp-cta').innerHTML = '';
+    $('sp-trip').innerHTML = '';
     return;
   }
   ctx.s.spot = id;
@@ -109,6 +110,7 @@ export function renderSpot(ctx: Ctx, id: string): void {
   });
   $('sp-list').innerHTML = h;
   cta(ctx, 'sp-cta', `#/gear?spot=${sp.id}`);
+  $('sp-trip').innerHTML = `<a class="btn pap wide" href="#/trip?spot=${sp.id}"><span>この釣り場で段取りを組む（潮・天気・時間割）</span><span class="ar">▶</span></a>`;
 }
 
 export function cta(ctx: Ctx, id: string, href = '#/gear'): void {

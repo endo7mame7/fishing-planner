@@ -1,0 +1,7 @@
+key,label,unit,dir,caution,stop,kids_stop,note
+wind,風速,m/s,above,5,8,6,仮。釣る時間帯の最大値と比べる
+gust,最大瞬間風速,m/s,above,10,15,12,仮
+wave,波の高さ,m,above,0.8,1.5,1.0,仮。沿岸の精度は限られる（Open-Meteo）
+rain_prob,降水確率,%,above,50,80,,仮
+rain,1時間の雨量,mm,above,1,5,3,仮
+temp,気温,℃,below,5,,0,仮。釣る時間帯の最低値と比べる

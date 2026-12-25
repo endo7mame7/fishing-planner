@@ -10,6 +10,17 @@ describe('buildCatalog', () => {
     expect(catalog.fish.find((f) => f.id === 'aji')!.methods).toEqual(['sabiki', 'ajing']);
   });
 
+  it('魚は12種。足した6種にも釣り方・ギア規則・全エリアの季節表がある', () => {
+    const { catalog } = buildCatalog(realFiles());
+    expect(catalog.fish).toHaveLength(12);
+    for (const id of ['saba', 'iwashi', 'aori', 'kurodai', 'tachiuo', 'karei']) {
+      const f = catalog.fish.find((x) => x.id === id)!;
+      expect(f.methods.length).toBeGreaterThan(0);
+      expect(catalog.season.filter((r) => r.fish === id)).toHaveLength(catalog.areas.length);
+      for (const m of f.methods) expect(catalog.rules.filter((r) => r.method === m && r.op === 'base')).toHaveLength(4);
+    }
+  });
+
   it('釣り場は32か所。位置が分からない釣り場は null、位置があれば確度が入る', () => {
     const { catalog } = buildCatalog(realFiles());
     expect(catalog.spots).toHaveLength(32);

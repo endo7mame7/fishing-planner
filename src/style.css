@@ -33,7 +33,7 @@ a{color:inherit}
 @media (min-width:760px){.bgtype{display:block}}
 
 .app{position:relative;max-width:460px;min-height:100vh;margin:0 auto;
-  background:var(--red);overflow:hidden;
+  background:var(--red);overflow:hidden;overflow:clip;
   background-image:
     radial-gradient(rgba(0,0,0,.18) 1.2px,transparent 1.6px),
     linear-gradient(165deg,var(--red) 0%,var(--red) 45%,var(--mid) 75%,var(--redd) 100%);

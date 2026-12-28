@@ -69,3 +69,7 @@ nage_karei,reel,,base,番,3000,6000,4000,5000,tentative,リールの番手は出
 nage_karei,weight,,base,号,20,35,27,30,source,オモリは27〜30号,shKarei
 nage_karei,line,,base,号,0.8,3,1.5,2,source,PE1.5〜2号,shKarei
 nage_karei,rod,user=kids,cap,m,,,,3.6,tentative,子どもが振れる長さに,
+doutsuki_mebaru,rod,,base,m,1.5,3.0,1.83,2.44,source,6〜8ftのルアーロッド,shSaguri
+doutsuki_mebaru,reel,,base,番,1000,3000,2000,2000,source,リール2000番前後,shSaguri
+doutsuki_mebaru,weight,,base,号,2,8,3,5,source,オモリ3〜5号,shSaguri
+doutsuki_mebaru,line,,base,号,2,3,2,2,source,ナイロン2号前後,shSaguri

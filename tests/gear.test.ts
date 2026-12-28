@@ -76,3 +76,13 @@ describe('buildSets（複数の魚の兼用判定）', () => {
     expect(sets[0].rec.weight).toEqual([11.25, 30]);
   });
 });
+
+describe('メバルの釣り方', () => {
+  it('最初に選ばれるのは胴突きで、竿はカサゴと同じ長さ。カサゴと1式で済む', () => {
+    const m = resolve(cat, 'mebaru', undefined, {}), k = resolve(cat, 'kasago', undefined, {});
+    expect(m.method.id).toBe('doutsuki_mebaru');
+    expect(m.bands.rod.rec).toEqual(k.bands.rod.rec);
+    expect(m.bands.rod.rec[1]).toBeLessThan(3);
+    expect(buildSets([m, k])).toHaveLength(1);
+  });
+});

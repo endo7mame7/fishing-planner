@@ -21,13 +21,12 @@ describe('buildCatalog', () => {
     }
   });
 
-  it('釣り場は32か所。位置が分からない釣り場は null、位置があれば確度が入る', () => {
+  it('釣り場は30か所。どれも位置と確度があり、釣りができる', () => {
     const { catalog } = buildCatalog(realFiles());
-    expect(catalog.spots).toHaveLength(32);
-    const shiratani = catalog.spots.find((s) => s.id === 'shiratani')!;
-    expect([shiratani.lat, shiratani.lon, shiratani.coord, shiratani.access]).toEqual([null, null, '', 'closed']);
-    expect(catalog.spots.filter((s) => s.lat !== null).every((s) => s.coord === 'verified' || s.coord === 'approx')).toBe(true);
-    expect(catalog.spots.find((s) => s.id === 'shinmaiko')!.access).toBe('ok');
+    expect(catalog.spots).toHaveLength(30);
+    expect(catalog.spots.every((s) => s.lat !== null && (s.coord === 'verified' || s.coord === 'approx'))).toBe(true);
+    expect(catalog.spots.every((s) => s.access === 'ok')).toBe(true);
+    expect(catalog.spots.some((s) => s.id === 'shiratani' || s.id === 'morozaki')).toBe(false);
   });
 
   it('号のオモリを g に直す', () => {

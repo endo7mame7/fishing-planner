@@ -72,6 +72,8 @@ function renderSheet(ctx: Ctx): void {
 /* ===== 釣り場の詳細 ===== */
 const ACCESS: Record<string, string> = { unverified: '未確認', ok: '釣りができる', closed: '立入禁止・釣り禁止' };
 const COORD: Record<string, string> = { verified: '確認済み', approx: '概略', '': '不明（地図に置いていない）' };
+/** 枠に入る短い駐車場の表記。詳しい説明は下の一覧に出す */
+const parkShort = (v: string) => (!v ? '未確認' : v.includes('無料') && !v.includes('円') ? '無料' : v.includes('円') ? '有料の時期あり' : 'あり');
 const yn = (v: string) => (v === 'yes' ? 'あり' : v === 'no' ? 'なし' : v || '未確認');
 export function renderSpot(ctx: Ctx, id: string): void {
   const sp = ctx.spot(id);
@@ -91,9 +93,9 @@ export function renderSpot(ctx: Ctx, id: string): void {
     `<p>${esc(area?.name ?? '')}（${esc(area?.sub ?? '')}）／${SPOT_TYPE_NAME[sp.type]}</p>` +
     `<div class="fac" aria-label="設備"><div><small>足場</small><b>${sp.footing === 'high' ? '高い' : sp.footing === 'low' ? '低い' : '未確認'}</b></div>` +
     `<div><small>柵</small><b>${yn(sp.fence)}</b></div><div><small>トイレ</small><b>${yn(sp.toilet)}</b></div>` +
-    `<div><small>駐車場</small><b>${esc(sp.parking || '未確認')}</b></div><div><small>子連れ</small><b>${esc(sp.kids || '未確認')}</b></div>` +
+    `<div><small>駐車場</small><b>${parkShort(sp.parking)}</b></div><div><small>子連れ</small><b>${sp.kids ? (sp.kids.includes('向き') ? '向いている' : '下に説明') : '未確認'}</b></div>` +
     `<div><small>水温</small><b>${sst === null ? '—' : `${sst.toFixed(1)}℃`}</b></div></div>` +
-    `<dl class="kv"><dt>釣りの可否</dt><dd>${ACCESS[sp.access]}</dd><dt>位置</dt><dd>${COORD[sp.coord]}</dd><dt>開場時刻</dt><dd>${esc(sp.hours || '未確認')}</dd><dt>規則</dt><dd>${esc(sp.rules || '未確認')}（<a href="https://www.pref.aichi.jp/soshiki/suisan/0000059239.html" target="_blank" rel="noopener">愛知県 水産課</a>）</dd>` +
+    `<dl class="kv"><dt>釣りの可否</dt><dd>${ACCESS[sp.access]}</dd><dt>位置</dt><dd>${COORD[sp.coord]}</dd>${sp.parking ? `<dt>駐車場</dt><dd>${esc(sp.parking)}</dd>` : ''}${sp.kids ? `<dt>子連れ</dt><dd>${esc(sp.kids)}</dd>` : ''}<dt>開場時刻</dt><dd>${esc(sp.hours || '未確認')}</dd><dt>規則</dt><dd>${esc(sp.rules || '未確認')}（<a href="https://www.pref.aichi.jp/soshiki/suisan/0000059239.html" target="_blank" rel="noopener">愛知県 水産課</a>）</dd>` +
     `<dt>確認日</dt><dd>${esc(sp.checkedAt || '未確認')}${sp.source ? `（${esc(sp.source)}）` : ''}</dd>` +
     (sp.catchUrl ? `<dt>釣果</dt><dd><a href="${esc(sp.catchUrl)}" target="_blank" rel="noopener">施設・釣具店の釣果を見る</a></dd>` : '') +
     `</dl>${sp.note ? `<p class="note"><b>メモ：</b>${esc(sp.note)}</p>` : ''}` +
